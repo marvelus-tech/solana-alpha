@@ -10,6 +10,8 @@ const serverSchema = z.object({
   SUPABASE_URL: z.string().url().optional().or(z.literal("")),
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
   SUPABASE_STORAGE_BUCKET: z.string().optional(),
+  MAX_RECORDING_UPLOAD_BYTES: z.coerce.number().int().positive(),
+  RECORDING_CHUNK_BYTES: z.coerce.number().int().positive(),
 });
 
 const publicSchema = z.object({
@@ -35,6 +37,9 @@ function loadServerEnv(): ServerEnv {
     SUPABASE_URL: process.env.SUPABASE_URL ?? "",
     SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
     SUPABASE_STORAGE_BUCKET: process.env.SUPABASE_STORAGE_BUCKET ?? "recordings",
+    MAX_RECORDING_UPLOAD_BYTES:
+      process.env.MAX_RECORDING_UPLOAD_BYTES ?? "524288000",
+    RECORDING_CHUNK_BYTES: process.env.RECORDING_CHUNK_BYTES ?? "5242880",
   });
 }
 

@@ -92,6 +92,8 @@ model Study {
   vaultAta             String?     @map("vault_ata")
   depositTxSignature   String?     @map("deposit_tx_signature")
   createTxSignature    String?     @map("create_tx_signature")
+  estimatedMinutes     Int         @default(15) @map("estimated_minutes")
+  minDurationSeconds   Int         @default(120) @map("min_duration_seconds")
   createdAt            DateTime    @default(now()) @map("created_at")
   updatedAt            DateTime    @updatedAt @map("updated_at")
 
@@ -108,10 +110,14 @@ model Submission {
   study        Study            @relation(fields: [studyId], references: [id])
   testerId     String           @map("tester_id")
   tester       User             @relation(fields: [testerId], references: [id])
-  status       SubmissionStatus @default(PENDING)
-  recordingKey String?          @map("recording_key")
-  createdAt    DateTime         @default(now()) @map("created_at")
-  updatedAt    DateTime         @updatedAt @map("updated_at")
+  status           SubmissionStatus @default(PENDING)
+  recordingKey     String?          @map("recording_key")
+  durationSeconds  Int?             @map("duration_seconds")
+  uploadedBytes    BigInt?          @map("uploaded_bytes")
+  uploadParts      Int              @default(0) @map("upload_parts")
+  submittedAt      DateTime?        @map("submitted_at")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
 
   payments Payment[]
 
