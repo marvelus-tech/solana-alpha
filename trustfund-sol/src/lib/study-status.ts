@@ -46,15 +46,10 @@ export function assertStudyTransition(
   return rule.to;
 }
 
-/** Phase 2 stubs: throw if invoked before later phases wire them. */
+/** @deprecated Use assertStudyTransition directly (wired in Phase 4). */
 export function assertStubTransition(
   current: StudyStatus,
-  transition: Exclude<StudyTransition, "draftToFunded" | "fundedToActive">,
+  transition: StudyTransition,
 ): StudyStatus {
-  if (transition === "anyToCanceled") {
-    return assertStudyTransition(current, transition);
-  }
-  throw new StudyStatusError(
-    `${transition} is not implemented until a later phase`,
-  );
+  return assertStudyTransition(current, transition);
 }

@@ -422,6 +422,121 @@
           "type": "u64"
         }
       ]
+    },
+    {
+      "name": "approve_payout",
+      "discriminator": [
+        188,
+        233,
+        111,
+        145,
+        229,
+        102,
+        28,
+        145
+      ],
+      "accounts": [
+        {
+          "name": "brand",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "study",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  117,
+                  100,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "brand"
+              },
+              {
+                "kind": "account",
+                "path": "study.study_id",
+                "account": "Study"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "study_vault",
+          "writable": true
+        },
+        {
+          "name": "tester"
+        },
+        {
+          "name": "tester_usdc",
+          "writable": true
+        },
+        {
+          "name": "platform_fee_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  108,
+                  97,
+                  116,
+                  102,
+                  111,
+                  114,
+                  109,
+                  95,
+                  102,
+                  101,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "usdc_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "platform_fee_vault",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "payout_amount",
+          "type": "u64"
+        },
+        {
+          "name": "platform_fee_bps",
+          "type": "u16"
+        }
+      ]
     }
   ],
   "accounts": [
@@ -465,6 +580,19 @@
         148,
         71
       ]
+    },
+    {
+      "name": "PayoutApproved",
+      "discriminator": [
+        97,
+        167,
+        51,
+        171,
+        134,
+        171,
+        110,
+        198
+      ]
     }
   ],
   "errors": [
@@ -497,6 +625,16 @@
       "code": 6005,
       "name": "Underpayment",
       "msg": "Full expected deposit not received"
+    },
+    {
+      "code": 6006,
+      "name": "InsufficientVault",
+      "msg": "Study vault does not have enough USDC for this payout"
+    },
+    {
+      "code": 6007,
+      "name": "InvalidFeeBps",
+      "msg": "Platform fee bps must be <= 10000"
     }
   ],
   "types": [
@@ -577,6 +715,42 @@
           {
             "name": "funded_amount",
             "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PayoutApproved",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "study",
+            "type": "pubkey"
+          },
+          {
+            "name": "brand",
+            "type": "pubkey"
+          },
+          {
+            "name": "tester",
+            "type": "pubkey"
+          },
+          {
+            "name": "gross_amount",
+            "type": "u64"
+          },
+          {
+            "name": "tester_amount",
+            "type": "u64"
+          },
+          {
+            "name": "fee_amount",
+            "type": "u64"
+          },
+          {
+            "name": "platform_fee_vault",
+            "type": "pubkey"
           }
         ]
       }

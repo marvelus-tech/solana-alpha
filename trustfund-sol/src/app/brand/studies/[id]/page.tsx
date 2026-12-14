@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { PublicKey } from "@solana/web3.js";
 
 import { FundStudyPanel } from "@/components/brand/FundStudyPanel";
-import { SubmissionPlayback } from "@/components/brand/SubmissionPlayback";
+import { SubmissionReviewCard } from "@/components/brand/SubmissionReviewCard";
 import { requireBrandUser } from "@/lib/brand-auth";
 import { hexToChainStudyId } from "@/lib/chain-study-id";
 import { prisma } from "@/lib/db";
@@ -27,9 +27,9 @@ export default async function StudyDetailPage({ params }: PageProps) {
     where: { id, brandId: auth.user!.id },
     include: {
       submissions: {
-        where: { recordingKey: { not: null } },
+        where: { status: "SUBMITTED" },
         orderBy: { submittedAt: "desc" },
-        take: 10,
+        include: { tester: { select: { walletAddress: true } } },
       },
     },
   });
@@ -106,24 +106,28 @@ export default async function StudyDetailPage({ params }: PageProps) {
         funding={funding}
       />
 
-      {study.submissions.length > 0 ? (
-        <div className="tf-card space-y-3">
-          <h2 className="font-semibold">Submissions (playback)</h2>
-          <p className="text-xs text-tf-muted">
-            Signed URLs are brand-wallet scoped. Approve and USDC payout land in Phase 4.
-          </p>
-          <ul className="space-y-3">
+      <div className="tf-card space-y-3">
+        <h2 className="font-semibold">Review queue</h2>
+        <p className="text-xs text-tf-muted">
+          Watch each recording, add notes, then approve on-chain USDC payout from this
+          study vault or reject to release the hold with no transfer.
+        </p>
+        {study.submissions.length === 0 ? (
+          <p className="text-sm text-tf-muted">No submissions waiting for review.</p>
+        ) : (
+          <ul className="space-y-4">
             {study.submissions.map((sub, index) => (
               <li key={sub.id}>
-                <SubmissionPlayback
+                <SubmissionReviewCard
                   submissionId={sub.id}
-                  label={`Submission ${index + 1} · ${sub.status}`}
+                  label={`${index + 1}. Tester ${sub.tester.walletAddress.slice(0, 4)}…${sub.tester.walletAddress.slice(-4)} · ${sub.status}`}
+                  payoutUsdc={study.payoutUsdcPerTester.toString()}
                 />
               </li>
             ))}
           </ul>
-        </div>
-      ) : null}
+        )}
+      </div>
 
       <div className="tf-card space-y-3">
         <h2 className="font-semibold">Tasks</h2>

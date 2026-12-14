@@ -1,6 +1,6 @@
 # Trust Fund (trustfund-sol)
 
-Solana USDC marketplace for **unmoderated remote user testing**. Phase 2 adds study creation, per-study vault funding on devnet, and the brand dashboard.
+Solana USDC marketplace for **unmoderated remote user testing**. Brands fund per-study vaults on devnet; testers record sessions; brands review and pay USDC from the study vault (not a shared omnibus hot wallet).
 
 ## Stack
 
@@ -8,8 +8,8 @@ Solana USDC marketplace for **unmoderated remote user testing**. Phase 2 adds st
 - Wallet Adapter (Phantom + Solflare)
 - SIWS-style message sign-in → JWT session cookie
 - Prisma + PostgreSQL
-- Anchor program `trustfund` (`create_study`, `fund_study`)
-- `@solana/kit` for address validation; `@coral-xyz/anchor` + `@solana/spl-token` for funding UX
+- Anchor program `trustfund` (`create_study`, `fund_study`, `approve_payout`)
+- `@solana/kit` for address validation; `@coral-xyz/anchor` + `@solana/spl-token` for on-chain UX
 
 ## Setup
 
@@ -35,7 +35,7 @@ npx prisma db push
 npm run dev
 ```
 
-5. Connect Phantom or Solflare on **devnet**, sign in, set role **Brand**, open `/brand`.
+5. Connect Phantom or Solflare on **devnet**, sign in, set role **Brand** or **Tester**, open `/brand` or `/tester`.
 
 ## Env reference
 
@@ -46,8 +46,19 @@ npm run dev
 | `SOLANA_RPC_URL` | Devnet RPC |
 | `USDC_MINT` / `NEXT_PUBLIC_USDC_MINT` | Devnet USDC mint |
 | `TRUSTFUND_PROGRAM_ID` / `NEXT_PUBLIC_TRUSTFUND_PROGRAM_ID` | Deployed `trustfund` program |
-| `PLATFORM_FEE_BPS` | Fee on **payout** (not deposit) |
+| `PLATFORM_FEE_BPS` | Fee on **payout** (not deposit), e.g. 500 = 5% |
 | `NEXT_PUBLIC_APP_URL` | SIWS URI + domain line |
+
+## Devnet SOL and USDC
+
+1. **SOL** (tx fees): `solana airdrop 2 <wallet> --url devnet`
+2. **USDC mint** in `.env.example` is Circle devnet USDC (`4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`). Confirm it still matches [Circle faucet docs](https://faucet.circle.com/) for your cluster.
+3. **Get devnet USDC** (brand wallet, for study funding):
+   - Use the Circle faucet for the mint above, or
+   - On local `anchor test`, the suite mints mock USDC to the test brand wallet automatically.
+4. After **deploying** an updated program to devnet, redeploy `trustfund` and update program id env vars before approve payouts in the UI.
+
+Brands need USDC + SOL; testers receive USDC on approve (ATA created if needed, paid by brand signer).
 
 ## On-chain program (`trustfund`)
 
@@ -55,13 +66,15 @@ npm run dev
 |-------------|---------|
 | `create_study` | Init Study PDA + USDC vault ATA (PDA authority) |
 | `fund_study` | Brand `transfer_checked` USDC into vault |
+| `approve_payout` | Brand signs; gross USDC leaves study vault to tester ATA + platform fee vault PDA |
 
-**PDA seeds (verify in repo and money map):**
+**PDA seeds:**
 
-- Study account: `["study", brand_pubkey, study_id_16_bytes]`
-- Vault: SPL associated token account for `USDC_MINT` with owner = Study PDA
+- Study: `["study", brand_pubkey, study_id_16_bytes]`
+- Vault: SPL ATA for `USDC_MINT` with authority = Study PDA
+- Platform fee vault authority: `["platform_fee", usdc_mint]` (ATA holds fees, not study funds)
 
-Off-chain `studies.chain_study_id` (32 hex chars) is the same 16-byte `study_id` passed to `create_study`.
+Off-chain `studies.chain_study_id` (32 hex chars) matches the 16-byte `study_id` passed to `create_study`.
 
 ### Build and test (local)
 
@@ -70,13 +83,12 @@ Requires Solana CLI, Rust stable (1.85+), and Anchor 0.31:
 ```bash
 export PATH="$HOME/.local/share/solana/install/active_release/bin:$PATH"
 anchor build
-# Refresh typed client artifacts after IDL changes:
 cp target/idl/trustfund.json src/lib/trustfund/idl/
 cp target/types/trustfund.ts src/lib/trustfund/types.ts
 anchor test
 ```
 
-`anchor test` runs a local validator, deploys the program, mints mock USDC, and exercises create + fund + overpayment guard.
+`anchor test` covers create, fund, overpayment guard, and `approve_payout` split to tester + platform fee vault.
 
 ### Devnet deploy (manual)
 
@@ -86,21 +98,30 @@ anchor build
 anchor deploy --provider.cluster devnet
 ```
 
-Update `TRUSTFUND_PROGRAM_ID` / `NEXT_PUBLIC_TRUSTFUND_PROGRAM_ID` in `.env.local` to the deployed program id (`programs/trustfund/src/lib.rs` / `Anchor.toml`).
+Update `TRUSTFUND_PROGRAM_ID` / `NEXT_PUBLIC_TRUSTFUND_PROGRAM_ID` in `.env.local`.
 
-Fund your brand wallet with devnet SOL and devnet USDC for the mint in env before using **Fund with wallet** in the UI.
+## App flows
 
-## App flows (Phase 2)
+**Brand**
 
-1. **Create study** (`/brand/studies/new`): title, description, tasks JSON, prototype URL, slots, payout per tester.
-2. Dashboard shows required deposit = `slots × payout` (platform fee shown from env, charged on payout later).
-3. **Fund** (`/brand/studies/[id]`): wallet signs `create_study` (if needed) + `fund_study`, then POST `/api/studies/[id]/confirm-fund` verifies the tx and moves status `DRAFT` → `FUNDED` → `ACTIVE`.
+1. Create and fund study (`/brand/studies/new`, `/brand/studies/[id]`).
+2. **Review queue** on study detail: playback, notes, **Approve + pay USDC** (wallet signs `approve_payout`) or **Reject** (off-chain hold release, no transfer).
+3. Study status moves `ACTIVE` → `REVIEWING` when submissions arrive; `COMPLETED` when all slots are reviewed.
+
+**Tester**
+
+1. `/tester` feed, record session, upload.
+2. `/tester/submissions`: payout pending vs approved/rejected; explorer link when paid.
+
+**Ledger**
+
+`payments` rows: `HOLD` on reserve, `CONFIRMED` on approve, `PAYOUT` + `FEE` with shared `tx_signature`, `RELEASED` on reject.
 
 ## Docs
 
 - `docs/database-schema.md`
-- Project store: `docs/money-map.md`, `internal/phase-2-report.md`
+- Project store: `docs/money-map.md`, `internal/phase-4-report.md`
 
 ## Phase scope
 
-Phase 2: no tester feed, MediaRecorder, or tester payouts (Phase 3–4). Status transitions `REVIEWING`, `COMPLETED`, `CANCELED` are stubbed server-side.
+Phase 4 delivers brand review + on-chain payout. Phase 5 (polish, mainnet path) is out of scope until approved.
