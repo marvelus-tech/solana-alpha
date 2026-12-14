@@ -15,11 +15,11 @@ enum UserRole {
 
 enum StudyStatus {
   DRAFT
-  FUNDING
-  OPEN
-  CLOSED
+  FUNDED
+  ACTIVE
+  REVIEWING
   COMPLETED
-  CANCELLED
+  CANCELED
 }
 
 enum SubmissionStatus {
@@ -74,22 +74,31 @@ model AuthNonce {
 }
 
 model Study {
-  id              String      @id @default(cuid())
-  brandId         String      @map("brand_id")
-  brand           User        @relation("BrandStudies", fields: [brandId], references: [id])
-  title           String
-  description     String?
-  targetUrl       String?     @map("target_url")
-  status          StudyStatus @default(DRAFT)
-  rewardUsdc      Decimal?    @map("reward_usdc") @db.Decimal(20, 6)
-  budgetUsdc      Decimal?    @map("budget_usdc") @db.Decimal(20, 6)
-  vaultPda        String?     @map("vault_pda")
-  createdAt       DateTime    @default(now()) @map("created_at")
-  updatedAt       DateTime    @updatedAt @map("updated_at")
+  id                   String      @id @default(cuid())
+  brandId              String      @map("brand_id")
+  brand                User        @relation("BrandStudies", fields: [brandId], references: [id])
+  title                String
+  description          String?
+  tasks                Json        @default("[]")
+  prototypeUrl         String      @map("prototype_url")
+  status               StudyStatus @default(DRAFT)
+  chainStudyId         String      @unique @map("chain_study_id")
+  totalSlots           Int         @map("total_slots")
+  payoutUsdcPerTester  Decimal     @map("payout_usdc_per_tester") @db.Decimal(20, 6)
+  slotsFilled          Int         @default(0) @map("slots_filled")
+  requiredDepositUsdc  Decimal     @map("required_deposit_usdc") @db.Decimal(20, 6)
+  fundedAmountUsdc     Decimal?    @map("funded_amount_usdc") @db.Decimal(20, 6)
+  studyPda             String?     @map("study_pda")
+  vaultAta             String?     @map("vault_ata")
+  depositTxSignature   String?     @map("deposit_tx_signature")
+  createTxSignature    String?     @map("create_tx_signature")
+  createdAt            DateTime    @default(now()) @map("created_at")
+  updatedAt            DateTime    @updatedAt @map("updated_at")
 
   submissions Submission[]
   payments    Payment[]
 
+  @@index([brandId])
   @@map("studies")
 }
 
