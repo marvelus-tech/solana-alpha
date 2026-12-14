@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  TESTER
+  BRAND
+  BOTH
+}
+
+enum StudyStatus {
+  DRAFT
+  FUNDING
+  OPEN
+  CLOSED
+  COMPLETED
+  CANCELLED
+}
+
+enum SubmissionStatus {
+  PENDING
+  SUBMITTED
+  APPROVED
+  REJECTED
+  PAID
+}
+
+enum PaymentKind {
+  DEPOSIT
+  HOLD
+  PAYOUT
+  REFUND
+  FEE
+}
+
+enum PaymentStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+  RELEASED
+}
+
+model User {
+  id            String   @id @default(cuid())
+  walletAddress String   @unique @map("wallet_address")
+  role          UserRole @default(TESTER)
+  displayName   String?  @map("display_name")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+  lastSignInAt  DateTime? @map("last_sign_in_at")
+
+  studiesCreated Study[]       @relation("BrandStudies")
+  submissions    Submission[]
+  payments       Payment[]
+
+  @@map("users")
+}
+
+model AuthNonce {
+  id        String   @id @default(cuid())
+  wallet    String   @map("wallet_address")
+  nonce     String   @unique
+  expiresAt DateTime @map("expires_at")
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([wallet])
+  @@map("auth_nonces")
+}
+
+model Study {
+  id              String      @id @default(cuid())
+  brandId         String      @map("brand_id")
+  brand           User        @relation("BrandStudies", fields: [brandId], references: [id])
+  title           String
+  description     String?
+  targetUrl       String?     @map("target_url")
+  status          StudyStatus @default(DRAFT)
+  rewardUsdc      Decimal?    @map("reward_usdc") @db.Decimal(20, 6)
+  budgetUsdc      Decimal?    @map("budget_usdc") @db.Decimal(20, 6)
+  vaultPda        String?     @map("vault_pda")
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+
+  submissions Submission[]
+  payments    Payment[]
+
+  @@map("studies")
+}
+
+model Submission {
+  id           String           @id @default(cuid())
+  studyId      String           @map("study_id")
+  study        Study            @relation(fields: [studyId], references: [id])
+  testerId     String           @map("tester_id")
+  tester       User             @relation(fields: [testerId], references: [id])
+  status       SubmissionStatus @default(PENDING)
+  recordingKey String?          @map("recording_key")
+  createdAt    DateTime         @default(now()) @map("created_at")
+  updatedAt    DateTime         @updatedAt @map("updated_at")
+
+  payments Payment[]
+
+  @@unique([studyId, testerId])
+  @@map("submissions")
+}
+
+model Payment {
+  id              String        @id @default(cuid())
+  studyId         String?       @map("study_id")
+  study           Study?        @relation(fields: [studyId], references: [id])
+  submissionId    String?       @map("submission_id")
+  submission      Submission?   @relation(fields: [submissionId], references: [id])
+  userId          String        @map("user_id")
+  user            User          @relation(fields: [userId], references: [id])
+  kind            PaymentKind
+  amountUsdc      Decimal       @map("amount_usdc") @db.Decimal(20, 6)
+  platformFeeUsdc Decimal?      @map("platform_fee_usdc") @db.Decimal(20, 6)
+  txSignature     String?       @map("tx_signature")
+  status          PaymentStatus @default(PENDING)
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  @@map("payments")
+}
