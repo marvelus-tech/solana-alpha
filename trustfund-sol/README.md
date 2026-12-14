@@ -78,27 +78,39 @@ Off-chain `studies.chain_study_id` (32 hex chars) matches the 16-byte `study_id`
 
 ### Build and test (local)
 
-Requires Solana CLI, Rust stable (1.85+), and Anchor 0.31:
+Requires Solana CLI (Agave 2.3+), Rust stable, and Anchor 0.31 (`avm install 0.31.0`).
 
 ```bash
 export PATH="$HOME/.local/share/solana/install/active_release/bin:$PATH"
-anchor build
-cp target/idl/trustfund.json src/lib/trustfund/idl/
-cp target/types/trustfund.ts src/lib/trustfund/types.ts
-anchor test
+cd programs/trustfund
+cargo-build-sbf --tools-version v1.58
+cd ../..
+anchor idl build -p trustfund   # refresh IDL if needed
+cp target/idl/trustfund.json src/lib/trustfund/idl/ 2>/dev/null || true
+anchor test --skip-build --no-idl
 ```
 
-`anchor test` covers create, fund, overpayment guard, and `approve_payout` split to tester + platform fee vault.
+`anchor test` covers create, fund, overpayment guard, and `approve_payout` (4 tests on local validator).
 
-### Devnet deploy (manual)
+### Devnet program (Trust Fund Phase 4)
+
+| Field | Value |
+|-------|-------|
+| **Program id** | `4L1RKdi6zN17hpWogZ3T9sCc5fUWQrU4pdr25HxirVfU` |
+| **Explorer** | https://explorer.solana.com/address/4L1RKdi6zN17hpWogZ3T9sCc5fUWQrU4pdr25HxirVfU?cluster=devnet |
+| **Keypair** | `target/deploy/trustfund-keypair.json` (keep safe; do not commit) |
+| **Deploy status (VM 2026-12-15)** | **Not live** — deploy wallet had 0 devnet SOL after public faucet closure |
+
+Deploy after funding the deploy wallet with devnet SOL (≥1 SOL recommended):
 
 ```bash
 solana config set --url devnet
-anchor build
-anchor deploy --provider.cluster devnet
+cd programs/trustfund && cargo-build-sbf --tools-version v1.58 && cd ../..
+solana program deploy target/deploy/trustfund.so \
+  --program-id target/deploy/trustfund-keypair.json
 ```
 
-Update `TRUSTFUND_PROGRAM_ID` / `NEXT_PUBLIC_TRUSTFUND_PROGRAM_ID` in `.env.local`.
+Set `TRUSTFUND_PROGRAM_ID` / `NEXT_PUBLIC_TRUSTFUND_PROGRAM_ID` in `.env.local` to the program id above (matches `.env.example` on this branch).
 
 ## App flows
 
