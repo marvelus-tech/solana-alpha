@@ -41,6 +41,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# Phase 3 local recording staging
+.uploads/
+
 # anchor / rust
 /target
 .anchor/

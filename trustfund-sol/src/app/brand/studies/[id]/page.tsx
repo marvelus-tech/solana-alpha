@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { PublicKey } from "@solana/web3.js";
 
 import { FundStudyPanel } from "@/components/brand/FundStudyPanel";
+import { SubmissionPlayback } from "@/components/brand/SubmissionPlayback";
 import { requireBrandUser } from "@/lib/brand-auth";
 import { hexToChainStudyId } from "@/lib/chain-study-id";
 import { prisma } from "@/lib/db";
@@ -24,6 +25,13 @@ export default async function StudyDetailPage({ params }: PageProps) {
   const { id } = await params;
   const study = await prisma.study.findFirst({
     where: { id, brandId: auth.user!.id },
+    include: {
+      submissions: {
+        where: { recordingKey: { not: null } },
+        orderBy: { submittedAt: "desc" },
+        take: 10,
+      },
+    },
   });
   if (!study) {
     notFound();
@@ -97,6 +105,25 @@ export default async function StudyDetailPage({ params }: PageProps) {
         }}
         funding={funding}
       />
+
+      {study.submissions.length > 0 ? (
+        <div className="tf-card space-y-3">
+          <h2 className="font-semibold">Submissions (playback)</h2>
+          <p className="text-xs text-tf-muted">
+            Signed URLs are brand-wallet scoped. Approve and USDC payout land in Phase 4.
+          </p>
+          <ul className="space-y-3">
+            {study.submissions.map((sub, index) => (
+              <li key={sub.id}>
+                <SubmissionPlayback
+                  submissionId={sub.id}
+                  label={`Submission ${index + 1} · ${sub.status}`}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       <div className="tf-card space-y-3">
         <h2 className="font-semibold">Tasks</h2>
