@@ -2,7 +2,7 @@ use anchor_lang::prelude::*;
 use anchor_spl::associated_token::AssociatedToken;
 use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 
-declare_id!("B1qube1pAtQM3PAoXYMQERnHp59Tcg5YXknJnq52Ytez");
+declare_id!("4L1RKdi6zN17hpWogZ3T9sCc5fUWQrU4pdr25HxirVfU");
 
 pub const STUDY_SEED: &[u8] = b"study";
 pub const PLATFORM_FEE_SEED: &[u8] = b"platform_fee";
