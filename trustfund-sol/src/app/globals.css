@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --tf-bg: #07080c;
+  --tf-surface: #0f1118;
+  --tf-border: #1f2433;
+  --tf-text: #e8eaf2;
+  --tf-muted: #8b93a8;
+  --tf-accent: #7c5cff;
+  --tf-accent-dim: #5a41c9;
+  --tf-success: #2dd4a8;
+  --tf-danger: #f87171;
+}
+
+body {
+  color: var(--tf-text);
+  background: radial-gradient(ellipse at top, #121528 0%, var(--tf-bg) 55%);
+  min-height: 100vh;
+}
+
+@layer components {
+  .tf-card {
+    @apply rounded-xl border border-tf-border bg-tf-surface p-4 opacity-95;
+  }
+
+  .tf-btn-primary {
+    @apply rounded-lg bg-tf-accent px-4 py-2.5 text-sm font-medium text-white transition hover:bg-tf-accent-dim;
+  }
+}
