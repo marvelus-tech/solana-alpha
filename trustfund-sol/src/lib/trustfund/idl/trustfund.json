@@ -1,0 +1,585 @@
+{
+  "address": "B1qube1pAtQM3PAoXYMQERnHp59Tcg5YXknJnq52Ytez",
+  "metadata": {
+    "name": "trustfund",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Trust Fund study vault escrow"
+  },
+  "instructions": [
+    {
+      "name": "create_study",
+      "discriminator": [
+        35,
+        135,
+        157,
+        59,
+        235,
+        207,
+        253,
+        28
+      ],
+      "accounts": [
+        {
+          "name": "brand",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "study",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  117,
+                  100,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "brand"
+              },
+              {
+                "kind": "arg",
+                "path": "study_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "study_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "study"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "usdc_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "rent",
+          "address": "SysvarRent111111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "study_id",
+          "type": {
+            "array": [
+              "u8",
+              16
+            ]
+          }
+        },
+        {
+          "name": "expected_amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "fund_study",
+      "discriminator": [
+        250,
+        108,
+        74,
+        72,
+        217,
+        129,
+        218,
+        54
+      ],
+      "accounts": [
+        {
+          "name": "brand",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "study"
+          ]
+        },
+        {
+          "name": "study",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  117,
+                  100,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "brand"
+              },
+              {
+                "kind": "account",
+                "path": "study.study_id",
+                "account": "Study"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint",
+          "relations": [
+            "study"
+          ]
+        },
+        {
+          "name": "brand_usdc",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "brand"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "usdc_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "study_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "study"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "usdc_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Study",
+      "discriminator": [
+        106,
+        2,
+        73,
+        193,
+        206,
+        176,
+        189,
+        46
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "StudyCreated",
+      "discriminator": [
+        69,
+        249,
+        68,
+        73,
+        220,
+        222,
+        144,
+        231
+      ]
+    },
+    {
+      "name": "StudyFunded",
+      "discriminator": [
+        27,
+        28,
+        27,
+        142,
+        46,
+        207,
+        148,
+        71
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "WrongMint",
+      "msg": "USDC mint does not match study"
+    },
+    {
+      "code": 6001,
+      "name": "InvalidBrand",
+      "msg": "Only the study brand wallet may fund"
+    },
+    {
+      "code": 6002,
+      "name": "InvalidAmount",
+      "msg": "Deposit amount must be positive"
+    },
+    {
+      "code": 6003,
+      "name": "Overpayment",
+      "msg": "Deposit would exceed expected study funding"
+    },
+    {
+      "code": 6004,
+      "name": "Overflow",
+      "msg": "Amount overflow"
+    },
+    {
+      "code": 6005,
+      "name": "Underpayment",
+      "msg": "Full expected deposit not received"
+    }
+  ],
+  "types": [
+    {
+      "name": "Study",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "brand",
+            "type": "pubkey"
+          },
+          {
+            "name": "study_id",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "usdc_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "expected_amount",
+            "type": "u64"
+          },
+          {
+            "name": "funded_amount",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "StudyCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "study",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "brand",
+            "type": "pubkey"
+          },
+          {
+            "name": "expected_amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "StudyFunded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "study",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "funded_amount",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ]
+}
