@@ -4,6 +4,7 @@ import { SubmissionStatus } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getServerEnv } from "@/lib/env";
 import { assembleRecordingFromParts } from "@/lib/storage";
+import { refreshStudyReviewStatus } from "@/lib/study-review-status";
 import { requireTesterUser } from "@/lib/tester-auth";
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -75,16 +76,19 @@ export async function POST(request: Request, context: RouteContext) {
 
   const recordingKey = await assembleRecordingFromParts(id, partCount);
 
-  await prisma.submission.update({
-    where: { id },
-    data: {
-      status: SubmissionStatus.SUBMITTED,
-      recordingKey,
-      durationSeconds,
-      uploadedBytes: BigInt(uploadedBytes),
-      uploadParts: partCount,
-      submittedAt: new Date(),
-    },
+  await prisma.$transaction(async (tx) => {
+    await tx.submission.update({
+      where: { id },
+      data: {
+        status: SubmissionStatus.SUBMITTED,
+        recordingKey,
+        durationSeconds,
+        uploadedBytes: BigInt(uploadedBytes),
+        uploadParts: partCount,
+        submittedAt: new Date(),
+      },
+    });
+    await refreshStudyReviewStatus(submission.studyId, tx);
   });
 
   return NextResponse.json({ ok: true, status: "SUBMITTED", recordingKey });

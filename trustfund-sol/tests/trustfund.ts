@@ -9,6 +9,7 @@ import {
   mintTo,
   getAccount,
   getAssociatedTokenAddressSync,
+  createAssociatedTokenAccount,
 } from "@solana/spl-token";
 import { Keypair, PublicKey, SystemProgram } from "@solana/web3.js";
 import { assert } from "chai";
@@ -143,5 +144,66 @@ describe("trustfund fund flow", () => {
     } catch (e) {
       assert.ok(e);
     }
+  });
+
+  it("approve_payout splits gross to tester and platform fee vault", async () => {
+    const tester = Keypair.generate();
+    await provider.connection.requestAirdrop(
+      tester.publicKey,
+      2 * anchor.web3.LAMPORTS_PER_SOL,
+    );
+    await new Promise((r) => setTimeout(r, 1000));
+
+    const payoutGross = new BN(10_000_000);
+    const platformFeeBps = 500;
+    const fee = payoutGross.mul(new BN(platformFeeBps)).div(new BN(10_000));
+    const testerNet = payoutGross.sub(fee);
+
+    const [platformFeeAuthority] = PublicKey.findProgramAddressSync(
+      [Buffer.from("platform_fee"), usdcMint.toBuffer()],
+      program.programId,
+    );
+    const platformFeeVault = getAssociatedTokenAddressSync(
+      usdcMint,
+      platformFeeAuthority,
+      true,
+    );
+    const testerUsdc = await createAssociatedTokenAccount(
+      provider.connection,
+      (brand as anchor.Wallet).payer,
+      usdcMint,
+      tester.publicKey,
+    );
+
+    const vaultBefore = await getAccount(provider.connection, vaultAta);
+
+    await program.methods
+      .approvePayout(payoutGross, platformFeeBps)
+      .accounts({
+        brand: brand.publicKey,
+        study: studyPda,
+        usdcMint,
+        studyVault: vaultAta,
+        tester: tester.publicKey,
+        testerUsdc,
+        platformFeeAuthority,
+        platformFeeVault,
+        tokenProgram: TOKEN_PROGRAM_ID,
+        associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
+        systemProgram: SystemProgram.programId,
+      })
+      .rpc();
+
+    const vaultAfter = await getAccount(provider.connection, vaultAta);
+    assert.equal(
+      (vaultBefore.amount - vaultAfter.amount).toString(),
+      payoutGross.toString(),
+    );
+
+    const testerBal = await getAccount(provider.connection, testerUsdc);
+    assert.equal(testerBal.amount.toString(), testerNet.toString());
+
+    const feeBal = await getAccount(provider.connection, platformFeeVault);
+    assert.equal(feeBal.amount.toString(), fee.toString());
   });
 });

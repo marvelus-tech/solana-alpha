@@ -116,6 +116,8 @@ model Submission {
   uploadedBytes    BigInt?          @map("uploaded_bytes")
   uploadParts      Int              @default(0) @map("upload_parts")
   submittedAt      DateTime?        @map("submitted_at")
+  brandReviewNotes String?          @map("brand_review_notes")
+  payoutTxSignature String?         @map("payout_tx_signature")
   createdAt        DateTime         @default(now()) @map("created_at")
   updatedAt        DateTime         @updatedAt @map("updated_at")
 

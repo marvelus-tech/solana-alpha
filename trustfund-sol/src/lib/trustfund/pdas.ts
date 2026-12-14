@@ -2,6 +2,7 @@ import { PublicKey } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 
 export const STUDY_SEED = Buffer.from("study");
+export const PLATFORM_FEE_SEED = Buffer.from("platform_fee");
 
 export function getTrustfundProgramId(programId: string): PublicKey {
   return new PublicKey(programId);
@@ -23,4 +24,21 @@ export function findStudyVaultAta(
   studyPda: PublicKey,
 ): PublicKey {
   return getAssociatedTokenAddressSync(usdcMint, studyPda, true);
+}
+
+export function findPlatformFeeAuthority(
+  programId: PublicKey,
+  usdcMint: PublicKey,
+): [PublicKey, number] {
+  return PublicKey.findProgramAddressSync(
+    [PLATFORM_FEE_SEED, usdcMint.toBuffer()],
+    programId,
+  );
+}
+
+export function findPlatformFeeVaultAta(
+  usdcMint: PublicKey,
+  platformFeeAuthority: PublicKey,
+): PublicKey {
+  return getAssociatedTokenAddressSync(usdcMint, platformFeeAuthority, true);
 }
