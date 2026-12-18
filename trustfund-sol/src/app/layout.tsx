@@ -32,9 +32,11 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <body className={`${geistSans.variable} ${geistMono.variable} min-h-screen antialiased`}>
         <AppProviders>
-          <SiteHeader />
-          <main className="mx-auto max-w-5xl px-4 py-10">{children}</main>
-          <SiteFooter />
+          <div className="flex min-h-screen flex-col">
+            <SiteHeader />
+            <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">{children}</main>
+            <SiteFooter />
+          </div>
         </AppProviders>
       </body>
     </html>
