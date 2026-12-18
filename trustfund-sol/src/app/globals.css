@@ -1,31 +1,79 @@
+/* hallmark · trustfund landing · theme: custom dark vault · critique: isolated USDC, no purple slop */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --tf-bg: #07080c;
-  --tf-surface: #0f1118;
-  --tf-border: #1f2433;
-  --tf-text: #e8eaf2;
-  --tf-muted: #8b93a8;
-  --tf-accent: #7c5cff;
-  --tf-accent-dim: #5a41c9;
-  --tf-success: #2dd4a8;
-  --tf-danger: #f87171;
+  --tf-bg: #060708;
+  --tf-surface: #0c0e12;
+  --tf-border: #1a1f2a;
+  --tf-text: #eceef4;
+  --tf-muted: #8a92a6;
+  --tf-accent: #3dcda8;
+  --tf-accent-dim: #2a9e7c;
+  --tf-success: #3dcda8;
+  --tf-danger: #f07171;
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 body {
   color: var(--tf-text);
-  background: radial-gradient(ellipse at top, #121528 0%, var(--tf-bg) 55%);
+  background:
+    radial-gradient(ellipse 120% 80% at 50% -20%, rgba(61, 205, 168, 0.08) 0%, transparent 55%),
+  var(--tf-bg);
   min-height: 100vh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @layer components {
   .tf-card {
-    @apply rounded-xl border border-tf-border bg-tf-surface p-4 opacity-95;
+    @apply rounded-xl border border-tf-border bg-tf-surface p-4;
+  }
+
+  .tf-card-elevated {
+    @apply rounded-xl border border-tf-border bg-tf-surface p-4 shadow-[0_1px_0_0_rgba(255,255,255,0.04)_inset];
   }
 
   .tf-btn-primary {
-    @apply rounded-lg bg-tf-accent px-4 py-2.5 text-sm font-medium text-white transition hover:bg-tf-accent-dim;
+    @apply inline-flex items-center justify-center rounded-lg bg-tf-accent px-4 py-2.5 text-sm font-medium text-tf-bg transition-colors hover:bg-tf-accent-dim;
+  }
+
+  .tf-btn-secondary {
+    @apply inline-flex items-center justify-center rounded-lg border border-tf-border bg-transparent px-4 py-2.5 text-sm font-medium text-tf-text transition-colors hover:border-tf-muted hover:bg-tf-surface;
+  }
+
+  .focus-tf {
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-tf-accent focus-visible:ring-offset-2 focus-visible:ring-offset-tf-bg;
+  }
+
+  .landing-vault-cell {
+    animation: landing-vault-pulse 4s ease-in-out infinite;
+  }
+
+  .landing-vault-cell-delay {
+    animation-delay: 1.2s;
+  }
+}
+
+@keyframes landing-vault-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
   }
 }

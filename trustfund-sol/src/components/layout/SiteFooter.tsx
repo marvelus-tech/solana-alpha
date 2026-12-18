@@ -2,8 +2,8 @@ import Link from "next/link";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t border-tf-border bg-tf-surface/80">
-      <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8 text-sm text-tf-muted sm:flex-row sm:items-center sm:justify-between">
+    <footer className="border-t border-tf-border bg-tf-surface/80">
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-tf-muted sm:flex-row sm:items-center sm:justify-between">
         <p>
           <span className="font-medium text-tf-text">Trust Fund</span>
           <span className="mx-2 text-tf-border">·</span>
