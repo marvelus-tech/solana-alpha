@@ -32,7 +32,7 @@ function loadServerEnv(): ServerEnv {
     USDC_MINT: process.env.USDC_MINT,
     TRUSTFUND_PROGRAM_ID:
       process.env.TRUSTFUND_PROGRAM_ID ??
-      "4L1RKdi6zN17hpWogZ3T9sCc5fUWQrU4pdr25HxirVfU",
+      "HesUzke1bLkdcYvKKPBFcZd5ThYWLZ1E7ZU2rxNHZuxJ",
     PLATFORM_FEE_BPS: process.env.PLATFORM_FEE_BPS ?? "500",
     SUPABASE_URL: process.env.SUPABASE_URL ?? "",
     SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
@@ -55,6 +55,6 @@ export function getPublicEnv(): PublicEnv {
     NEXT_PUBLIC_TRUSTFUND_PROGRAM_ID:
       process.env.NEXT_PUBLIC_TRUSTFUND_PROGRAM_ID ??
       process.env.TRUSTFUND_PROGRAM_ID ??
-      "4L1RKdi6zN17hpWogZ3T9sCc5fUWQrU4pdr25HxirVfU",
+      "HesUzke1bLkdcYvKKPBFcZd5ThYWLZ1E7ZU2rxNHZuxJ",
   });
 }

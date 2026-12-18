@@ -6,10 +6,10 @@ resolution = true
 skip-lint = false
 
 [programs.devnet]
-trustfund = "4L1RKdi6zN17hpWogZ3T9sCc5fUWQrU4pdr25HxirVfU"
+trustfund = "HesUzke1bLkdcYvKKPBFcZd5ThYWLZ1E7ZU2rxNHZuxJ"
 
 [programs.localnet]
-trustfund = "4L1RKdi6zN17hpWogZ3T9sCc5fUWQrU4pdr25HxirVfU"
+trustfund = "HesUzke1bLkdcYvKKPBFcZd5ThYWLZ1E7ZU2rxNHZuxJ"
 
 [registry]
 url = "https://api.apr.dev"

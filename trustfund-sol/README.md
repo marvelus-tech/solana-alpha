@@ -96,18 +96,18 @@ anchor test --skip-build --no-idl
 
 | Field | Value |
 |-------|-------|
-| **Program id** | `4L1RKdi6zN17hpWogZ3T9sCc5fUWQrU4pdr25HxirVfU` |
-| **Explorer** | https://explorer.solana.com/address/4L1RKdi6zN17hpWogZ3T9sCc5fUWQrU4pdr25HxirVfU?cluster=devnet |
-| **Keypair** | `target/deploy/trustfund-keypair.json` (keep safe; do not commit) |
-| **Deploy status (VM 2026-12-15)** | **Not live** — deploy wallet had 0 devnet SOL after public faucet closure |
+| **Program id** | `HesUzke1bLkdcYvKKPBFcZd5ThYWLZ1E7ZU2rxNHZuxJ` |
+| **Explorer** | https://explorer.solana.com/address/HesUzke1bLkdcYvKKPBFcZd5ThYWLZ1E7ZU2rxNHZuxJ?cluster=devnet |
+| **Deploy status** | **Live on devnet** — deployed from maintainer Mac (tx prefix `ZC9PhWT…`); program id `HesUzke…` above |
+| **Local keypair (upgrade)** | Your program keypair JSON on disk (do not commit); must match devnet program id for `solana program deploy --program-id` |
 
-Deploy after funding the deploy wallet with devnet SOL (≥1 SOL recommended):
+Redeploy / upgrade after building SBF (use the keypair that owns the devnet program id):
 
 ```bash
 solana config set --url devnet
 cd programs/trustfund && cargo-build-sbf --tools-version v1.58 && cd ../..
 solana program deploy target/deploy/trustfund.so \
-  --program-id target/deploy/trustfund-keypair.json
+  --program-id <path-to-program-keypair.json>
 ```
 
 Set `TRUSTFUND_PROGRAM_ID` / `NEXT_PUBLIC_TRUSTFUND_PROGRAM_ID` in `.env.local` to the program id above (matches `.env.example` on this branch).

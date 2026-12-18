@@ -5,7 +5,7 @@
  * IDL can be found at `target/idl/trustfund.json`.
  */
 export type Trustfund = {
-  "address": "4L1RKdi6zN17hpWogZ3T9sCc5fUWQrU4pdr25HxirVfU",
+  "address": "HesUzke1bLkdcYvKKPBFcZd5ThYWLZ1E7ZU2rxNHZuxJ",
   "metadata": {
     "name": "trustfund",
     "version": "0.1.0",
