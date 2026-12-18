@@ -18,9 +18,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Trust Fund | USDC user testing on Solana",
+  title: {
+    default: "Trust Fund | USDC usability studies on Solana",
+    template: "%s | Trust Fund",
+  },
   description:
-    "Unmoderated remote user tests for crypto brands. Fund studies in USDC on Solana.",
+    "Crypto brands fund unmoderated user tests in isolated USDC vaults on Solana. Testers record sessions and get paid on approval.",
 };
 
 export default function RootLayout({
@@ -30,10 +33,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className={`${geistSans.variable} ${geistMono.variable} min-h-screen antialiased`}>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col antialiased`}
+      >
         <AppProviders>
           <SiteHeader />
-          <main className="mx-auto max-w-5xl px-4 py-10">{children}</main>
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:py-12">{children}</main>
           <SiteFooter />
         </AppProviders>
       </body>

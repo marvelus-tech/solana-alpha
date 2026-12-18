@@ -30,9 +30,9 @@ export function VaultIsolationDiagram() {
           Trust Fund
         </text>
         <rect x="408" y="48" width="264" height="88" rx="12" fill="#121528" stroke="#2dd4a8" strokeOpacity="0.6" />
-        <rect x="432" y="68" width="64" height="48" rx="8" fill="#1f2433" stroke="#7c5cff" />
-        <rect x="508" y="68" width="64" height="48" rx="8" fill="#1f2433" stroke="#7c5cff" />
-        <rect x="584" y="68" width="64" height="48" rx="8" fill="#1f2433" stroke="#7c5cff" />
+        <rect x="432" y="68" width="64" height="48" rx="8" fill="#1f2433" stroke="#3dcda8" />
+        <rect x="508" y="68" width="64" height="48" rx="8" fill="#1f2433" stroke="#3dcda8" />
+        <rect x="584" y="68" width="64" height="48" rx="8" fill="#1f2433" stroke="#3dcda8" />
         <text x="464" y="98" textAnchor="middle" fill="#8b93a8" fontSize="9">
           Study A
         </text>

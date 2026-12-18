@@ -6,7 +6,7 @@ import { MoneyFlowDiagram } from "@/components/marketing/MoneyFlowDiagram";
 import { VaultIsolationDiagram } from "@/components/marketing/VaultIsolationDiagram";
 
 export const metadata: Metadata = {
-  title: "How it works | Trust Fund",
+  title: "How it works",
   description:
     "How Trust Fund holds study USDC in per-study Solana vaults, pays testers on approval, and keeps platform fees off deposits.",
 };
@@ -35,15 +35,12 @@ export default function HowItWorksPage() {
   return (
     <article className="mx-auto max-w-3xl space-y-12">
       <header className="space-y-4">
-        <p className="text-sm font-medium uppercase tracking-widest text-tf-accent">
-          Transparency
-        </p>
         <h1 className="text-3xl font-semibold tracking-tight text-tf-text md:text-4xl">
           How Trust Fund handles your money
         </h1>
         <p className="text-lg text-tf-muted">
           Trust Fund connects brands and remote testers for unmoderated screen-and-mic sessions,
-          with study budgets held in USDC on Solana—not in an opaque company wallet. You sign with
+          with study budgets held in USDC on Solana, not in an opaque company wallet. You sign with
           your own wallet; on-chain rules decide when funds move.
         </p>
       </header>
@@ -72,7 +69,7 @@ export default function HowItWorksPage() {
           <li>
             <strong className="font-medium text-tf-text">Unused balance:</strong> when a study wraps
             up, remaining USDC should return to your brand wallet. Refund flows are tracked in our
-            payment ledger today; full on-chain refund instructions are on the roadmap—deposits and
+            payment ledger today; full on-chain refund instructions are on the roadmap. Deposits and
             approved payouts are already enforced by the deployed program (
             <code className="rounded bg-tf-bg px-1.5 py-0.5 font-mono text-xs text-tf-text">
               {shortProgramId(NEXT_PUBLIC_TRUSTFUND_PROGRAM_ID)}
@@ -95,7 +92,7 @@ export default function HowItWorksPage() {
           </li>
           <li>
             After the brand approves your submission, payout USDC is sent to your wallet per study
-            rules—you can verify the transaction on a Solana explorer.
+            rules. You can verify the transaction on a Solana explorer.
           </li>
         </ul>
         <p className="text-sm text-tf-muted">
@@ -114,13 +111,13 @@ export default function HowItWorksPage() {
         <ul className="list-disc space-y-2 pl-5 text-tf-muted">
           <li>
             Each study gets its own USDC vault (SPL token account) with authority set to that
-            study&apos;s PDA—see seeds{" "}
+            study&apos;s PDA. See seeds{" "}
             <code className="rounded bg-tf-bg px-1.5 py-0.5 font-mono text-xs">study + brand + id</code>{" "}
             in the money map.
           </li>
           <li>
             Only the <code className="font-mono text-xs">trustfund</code> program can move money out
-            on defined instructions (e.g. fund study, approve payout)—not arbitrary withdrawals by
+            on defined instructions (e.g. fund study, approve payout), not arbitrary withdrawals by
             us.
           </li>
           <li>
@@ -144,7 +141,10 @@ export default function HowItWorksPage() {
           <li>Custody your brand wallet or ask for seed phrases.</li>
           <li>Pool every study&apos;s budget in one operational hot wallet.</li>
           <li>Charge a platform fee when you merely fund a study.</li>
-          <li>Store raw recordings on Solana—sessions live in private object storage; chain holds money and program state.</li>
+          <li>
+            Store raw recordings on Solana. Sessions live in private object storage; the chain holds
+            money and program state.
+          </li>
           <li>Pay testers before a brand approves (no silent auto-payout from your vault).</li>
         </ul>
       </section>
@@ -162,7 +162,7 @@ export default function HowItWorksPage() {
         </h2>
         <p className="text-sm text-tf-muted">
           This deployment targets <strong className="font-medium text-tf-text">{clusterLabel}</strong>
-          . Devnet USDC is for testing only—it is not real dollar balances. Before production use on
+          . Devnet USDC is for testing only. It is not real dollar balances. Before production use on
           mainnet, confirm mint addresses, program ID, and wallet cluster settings with your team.
         </p>
         <p className="text-sm text-tf-muted">
