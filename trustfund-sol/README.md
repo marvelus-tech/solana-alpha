@@ -47,7 +47,55 @@ npm run dev
 | `USDC_MINT` / `NEXT_PUBLIC_USDC_MINT` | Devnet USDC mint |
 | `TRUSTFUND_PROGRAM_ID` / `NEXT_PUBLIC_TRUSTFUND_PROGRAM_ID` | Deployed `trustfund` program |
 | `PLATFORM_FEE_BPS` | Fee on **payout** (not deposit), e.g. 500 = 5% |
-| `NEXT_PUBLIC_APP_URL` | SIWS URI + domain line |
+| `NEXT_PUBLIC_APP_URL` | SIWS URI + domain line; on Vercel set to **production URL** (e.g. `https://trustfund.vercel.app`, no trailing slash) |
+
+## Deploy on Vercel
+
+The Vercel project should use **Root Directory** `trustfund-sol` (repo root is the monorepo). No `vercel.json` is required: Vercel detects Next.js and runs `npm run build` (`prisma generate` + `next build`; `postinstall` also runs `prisma generate`).
+
+### Environment variables
+
+Copy from [`.env.example`](.env.example) into the Vercel project (Production, and Preview if you test PRs). Required for a working deploy:
+
+| Variable | Notes |
+|----------|--------|
+| `DATABASE_URL` | Postgres (Supabase pooler URL is fine); `sslmode=require` recommended |
+| `AUTH_SECRET` | 32+ random characters; never commit |
+| `SOLANA_RPC_URL` | e.g. `https://api.devnet.solana.com` or a dedicated RPC |
+| `NEXT_PUBLIC_SOLANA_CLUSTER` | `devnet` until mainnet is approved |
+| `USDC_MINT` / `NEXT_PUBLIC_USDC_MINT` | Devnet USDC mint (must match cluster) |
+| `TRUSTFUND_PROGRAM_ID` / `NEXT_PUBLIC_TRUSTFUND_PROGRAM_ID` | Deployed `trustfund` program id |
+| `PLATFORM_FEE_BPS` | e.g. `500` for 5% |
+| `NEXT_PUBLIC_APP_URL` | **Production site URL** users open in the browser (SIWS domain/URI); update when you add a custom domain |
+| `MAX_RECORDING_UPLOAD_BYTES` | Default `524288000` |
+| `RECORDING_CHUNK_BYTES` | Default `5242880` |
+
+Optional (recording storage on Supabase):
+
+| Variable | Notes |
+|----------|--------|
+| `SUPABASE_URL` | Project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only; bucket uploads |
+| `SUPABASE_STORAGE_BUCKET` | Default `recordings` |
+
+Install respects [`.npmrc`](.npmrc) (`legacy-peer-deps=true`) on Vercel.
+
+### Database schema (before or after first deploy)
+
+This app uses Prisma **without** checked-in migration history; apply the schema to your production database once:
+
+```bash
+cd trustfund-sol
+export DATABASE_URL="postgresql://..."   # same value as Vercel Production
+npx prisma db push
+```
+
+Re-run `db push` when `prisma/schema.prisma` changes. For a migrations-based workflow later, switch to `prisma migrate deploy` in CI or a one-off job.
+
+### Smoke test
+
+1. Open the production URL, connect a devnet wallet, sign in (SIWS).
+2. Confirm `NEXT_PUBLIC_APP_URL` matches that origin or sign-in will fail domain checks.
 
 ## Devnet SOL and USDC
 
