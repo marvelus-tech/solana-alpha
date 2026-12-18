@@ -7,7 +7,10 @@ export function SiteHeader() {
         <Link href="/" className="text-lg font-semibold tracking-tight text-tf-text">
           Trust Fund
         </Link>
-        <nav className="flex gap-4 text-sm text-tf-muted">
+        <nav className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-sm text-tf-muted">
+          <Link href="/how-it-works" className="hover:text-tf-text">
+            How it works
+          </Link>
           <Link href="/tester" className="hover:text-tf-text">
             Tester
           </Link>
