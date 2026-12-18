@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { WalletSignIn } from "@/components/auth/WalletSignIn";
 
 export default function HomePage() {
@@ -19,6 +21,11 @@ export default function HomePage() {
           <li>Per-study vaults, not omnibus custody (see money map)</li>
           <li>Phantom or Solflare on devnet</li>
         </ul>
+        <p className="text-sm">
+          <Link href="/how-it-works" className="text-tf-accent hover:text-tf-accent-dim">
+            How study USDC is held and paid out
+          </Link>
+        </p>
       </div>
       <div className="tf-card">
         <WalletSignIn />

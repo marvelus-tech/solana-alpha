@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import { AppProviders } from "@/components/providers/AppProviders";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 
 import "./globals.css";
@@ -33,6 +34,7 @@ export default function RootLayout({
         <AppProviders>
           <SiteHeader />
           <main className="mx-auto max-w-5xl px-4 py-10">{children}</main>
+          <SiteFooter />
         </AppProviders>
       </body>
     </html>
