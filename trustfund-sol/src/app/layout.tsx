@@ -38,7 +38,9 @@ export default function RootLayout({
       >
         <AppProviders>
           <SiteHeader />
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:py-12">{children}</main>
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:py-12">
+            {children}
+          </main>
           <SiteFooter />
         </AppProviders>
       </body>
